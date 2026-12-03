@@ -228,22 +228,36 @@ OpenStreetMap (OSM) is a free, editable map of the world. Each map element (whet
 #| label: 02-station-data
 #| classes: styled-output
 #| echo: True
-#| eval: True
-#| warning: False
-#| cache: True
+#| eval: False
 #| filename: 'R code'
 # define our bbox coordinates, use WGS84
 bbox_london <- msoa21 |>
   st_transform(4326) |>
   st_bbox()
 
-# osm query, fall back to the prepared copy if the query fails
+# osm query
+osm_stations <- opq(bbox = bbox_london) |>
+  add_osm_feature(key = 'public_transport', value = 'station') |>
+  osmdata_sf()
+```
+
+```{r}
+#| label: 02-station-data-build
+#| echo: False
+#| eval: True
+#| warning: False
+#| message: False
+#| cache: True
+# same query, run when building the workbook, with the prepared copy as a fallback
+bbox_london <- msoa21 |>
+  st_transform(4326) |>
+  st_bbox()
+
 osm_stations <- tryCatch(
   opq(bbox = bbox_london) |>
     add_osm_feature(key = 'public_transport', value = 'station') |>
     osmdata_sf(),
   error = function(e) {
-    message('OSM query failed, loading the prepared copy instead.')
     load('data/spatial/London-OSM-Stations.RData')
     osm_stations
   }
@@ -251,8 +265,20 @@ osm_stations <- tryCatch(
 ```
 
 ::: {.callout-warning}
-OSM is edited continuously, so the numbers you obtain may differ slightly from those in the text.
+OSM is edited continuously, so the numbers you obtain may differ slightly from those in the text. The query can also fail when the OSM server is busy. If it does, wait a few minutes and try again.
 :::
+
+If the query keeps failing, you can download a prepared copy of the station data instead: [[Download]](https://github.com/jtvandijk/GEOG0030/raw/refs/heads/master/data/spatial/London-OSM-Stations.RData). Save the file in your `data/spatial` folder and load it:
+
+```{r tidy='styler'}
+#| label: 02-station-data-copy
+#| classes: styled-output
+#| echo: True
+#| eval: False
+#| filename: 'R code'
+# load the prepared copy of the osm query
+load('data/spatial/London-OSM-Stations.RData')
+```
 
 The OSM query returns all data types, including lines and polygons tagged as stations. For our analysis, we only want to retain the point locations. In addition, we want to clip the results to the outline of London to exclude points that fall within the bounding box but outside the boundaries of Greater London.
 
