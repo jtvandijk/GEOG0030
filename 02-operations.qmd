@@ -266,7 +266,6 @@ osm_stations <- tryCatch(
 
 ::: {.callout-warning}
 OSM is edited continuously, so the numbers you obtain may differ slightly from those in the text. The query can also fail when the OSM server is busy. If it does, wait a few minutes and try again.
-:::
 
 If the query keeps failing, you can download a prepared copy of the station data instead: [[Download]](https://github.com/jtvandijk/GEOG0030/raw/refs/heads/master/data/spatial/London-OSM-Stations.RData). Save the file in your `data/spatial` folder and load it:
 
@@ -279,6 +278,7 @@ If the query keeps failing, you can download a prepared copy of the station data
 # load the prepared copy of the osm query
 load('data/spatial/London-OSM-Stations.RData')
 ```
+:::
 
 The OSM query returns all data types, including lines and polygons tagged as stations. For our analysis, we only want to retain the point locations. In addition, we want to clip the results to the outline of London to exclude points that fall within the bounding box but outside the boundaries of Greater London.
 
